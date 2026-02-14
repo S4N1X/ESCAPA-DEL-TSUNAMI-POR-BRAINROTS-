@@ -1,0 +1,131 @@
+-- Escapa del Tsunami por Brainrots
+-- Hub con Rayfield
+
+local Rayfield = loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "🌊 Escapa del Tsunami",
+   LoadingTitle = "Brainrots Hub",
+   LoadingSubtitle = "by Santiago",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "BrainrotsHub",
+      FileName = "TsunamiConfig"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "",
+      RememberJoins = true
+   },
+   KeySystem = false
+})
+
+-- Sección principal
+local MainTab = Window:CreateTab("Funciones", 4483362458)
+local MainSection = MainTab:CreateSection("Opciones del Tsunami")
+
+-- Infinity Jump
+local infJumpEnabled = false
+local InfJumpToggle = MainTab:CreateToggle({
+   Name = "Infinity Jump",
+   CurrentValue = false,
+   Flag = "InfJump",
+   Callback = function(Value)
+      infJumpEnabled = Value
+   end,
+})
+
+game:GetService("UserInputService").JumpRequest:Connect(function()
+   if infJumpEnabled then
+      local humanoid = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+      if humanoid then
+         humanoid:ChangeState("Jumping")
+      end
+   end
+end)
+
+-- Boost Speed
+local SpeedToggle = MainTab:CreateToggle({
+   Name = "Boost Speed",
+   CurrentValue = false,
+   Flag = "BoostSpeed",
+   Callback = function(Value)
+      local humanoid = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+      if humanoid then
+         humanoid.WalkSpeed = Value and 50 or 16
+      end
+   end,
+})
+
+-- Botón: Desbloquear Zona VIP
+local VipBtn = MainTab:CreateButton({
+   Name = "Desbloquear Zona VIP",
+   Callback = function()
+      for _, obj in pairs(workspace:GetDescendants()) do
+         if obj:IsA("BasePart") and string.find(string.lower(obj.Name), "vip") then
+             obj:Destroy()
+         end
+      end
+   end,
+})
+
+-- Sección ESP
+local ESPSection = MainTab:CreateSection("ESP Brainrots")
+
+local espEnabled = false
+
+local ESPToggle = MainTab:CreateToggle({
+   Name = "Activar ESP Brainrots",
+   CurrentValue = false,
+   Flag = "ESPBrainrots",
+   Callback = function(Value)
+      espEnabled = Value
+      if espEnabled then
+         -- Aplicar ESP retroactivo a los que ya existen
+         for _, child in pairs(workspace:GetChildren()) do
+            if child:IsA("Model") and child:FindFirstChild("HumanoidRootPart") then
+                local name = string.lower(child.Name)
+                if string.find(name, "celestial") then
+                    createESP(child.HumanoidRootPart, "🌟 Brainrot Celestial 🌟", Color3.fromRGB(0, 200, 255))
+                elseif string.find(name, "divino") then
+                    createESP(child.HumanoidRootPart, "✨ Brainrot Divino ✨", Color3.fromRGB(255, 215, 0))
+                end
+            end
+         end
+      end
+   end,
+})
+
+-- Función para crear ESP
+function createESP(target, labelText, color)
+    if target:FindFirstChild("ESPTag") then return end
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "ESPTag"
+    billboard.Size = UDim2.new(0, 200, 0, 50)
+    billboard.Adornee = target
+    billboard.AlwaysOnTop = true
+    billboard.Parent = target
+
+    local textLabel = Instance.new("TextLabel")
+    textLabel.Size = UDim2.new(1, 0, 1, 0)
+    textLabel.BackgroundTransparency = 1
+    textLabel.Text = labelText
+    textLabel.TextColor3 = color
+    textLabel.TextScaled = true
+    textLabel.Font = Enum.Font.SourceSansBold
+    textLabel.Parent = billboard
+end
+
+-- Detectar Brainrots especiales nuevos
+workspace.ChildAdded:Connect(function(child)
+    if not espEnabled then return end
+    if child:IsA("Model") and child:FindFirstChild("HumanoidRootPart") then
+        local name = string.lower(child.Name)
+        if string.find(name, "celestial") then
+            createESP(child.HumanoidRootPart, "🌟 Brainrot Celestial 🌟", Color3.fromRGB(0, 200, 255))
+        elseif string.find(name, "divino") then
+            createESP(child.HumanoidRootPart, "✨ Brainrot Divino ✨", Color3.fromRGB(255, 215, 0))
+        end
+    end
+end)
